@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Drip Token Faucet</title>
+  <meta name="description" content="Claim DRIP straight from a Solana program. One signature, a fixed amount, tokens in your wallet.">
+  <meta name="theme-color" content="#05070b">
+  <link rel="icon" type="image/png" href="/drip-coin.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="page">
+
+    <nav class="nav glass" aria-label="Main">
+      <a class="brand" href="#claim">
+        <img src="/drip-coin.png" alt="" width="40" height="40">
+        <span class="hd">DRIP <span class="muted-2">Faucet</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#claim" class="is-current">Claim</a>
+        <a href="#how">How it works</a>
+        <a href="#rules">Rules</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="nav-right">
+        <span class="net"><span class="dot dot--ok pulse"></span><span id="net-label">Devnet</span></span>
+        <div class="menu-wrap">
+          <button id="wallet-btn" class="btn btn--pri btn--pill" type="button" aria-haspopup="menu" aria-expanded="false">
+            <span id="wallet-avatar" class="avatar" hidden></span>
+            <span id="wallet-btn-label">Connect Wallet</span>
+          </button>
+          <div id="wallet-menu" class="menu glass" role="menu" hidden>
+            <button type="button" role="menuitem" data-menu="copy">Copy address</button>
+            <button type="button" role="menuitem" data-menu="explorer">View on Explorer</button>
+            <button type="button" role="menuitem" data-menu="switch">Switch wallet</button>
+            <button type="button" role="menuitem" data-menu="disconnect" class="danger">Disconnect</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section id="claim" class="hero">
+        <div class="hero-left">
+          <span class="pill pill--info">On-chain SPL token faucet</span>
+          <h1 class="hd chrome">Let it<br>drip<span class="accent">.</span></h1>
+          <p class="lead">Claim DRIP straight from a Solana program. One signature, a fixed amount, and tokens land in your wallet.</p>
+          <dl class="stats">
+            <div><dt class="lbl">Per claim</dt><dd id="stat-amount" class="hd">—</dd></div>
+            <div><dt class="lbl">Cooldown</dt><dd id="stat-cooldown" class="hd">—</dd></div>
+            <div><dt class="lbl">Rolling limit</dt><dd id="stat-limit" class="hd">—</dd></div>
+          </dl>
+
+          <div class="stage" aria-hidden="true">
+            <div class="stage-glow"></div>
+            <div class="stage-ring stage-ring--dash"></div>
+            <div class="stage-ring"></div>
+            <img class="coin" src="/drip-coin.png" alt="">
+            <span class="drop" style="left:48%;top:-300px"></span>
+            <span class="drop" style="left:36%;top:-380px;animation-delay:1.8s"></span>
+            <span class="drop" style="left:61%;top:-340px;animation-delay:3.2s"></span>
+            <div class="chip chip--a glass"><span class="dot dot--ok"></span><span><b id="chip-latest-title" class="hd">—</b><br><span id="chip-latest-sub" class="muted">No claims yet</span></span></div>
+            <div class="chip chip--b glass"><span class="lbl">Faucet mode</span><br><b id="chip-mode" class="hd">—</b></div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="form-glow"></div>
+          <form id="claim-form" class="glass form-card" novalidate>
+            <div class="form-head">
+              <h2 class="hd">Claim <span id="head-symbol">DRIP</span></h2>
+              <span id="faucet-pill" class="pill pill--muted">Connecting…</span>
+            </div>
+
+            <ol class="steps" aria-label="Progress">
+              <li id="step-1" class="step"><span>1</span> Connect</li>
+              <li class="step-line" id="line-1" aria-hidden="true"></li>
+              <li id="step-2" class="step"><span>2</span> Review</li>
+              <li class="step-line" id="line-2" aria-hidden="true"></li>
+              <li id="step-3" class="step"><span>3</span> Claim</li>
+            </ol>
+
+            <label class="lbl" for="recipient-input">Recipient wallet</label>
+            <div class="field field--row">
+              <span class="avatar avatar--lg"></span>
+              <input id="recipient-input" class="field-input" value="" readonly aria-describedby="recipient-tag">
+              <span id="recipient-tag" class="pill pill--muted">Not connected</span>
+              <button id="copy-btn" class="icon-btn" type="button" aria-label="Copy address" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+              </button>
+            </div>
+
+            <div class="lbl">You receive</div>
+            <div class="field field--row field--between">
+              <div class="amount"><span id="amount-value" class="hd skeleton">—</span> <span class="hd accent token-sym">DRIP</span></div>
+              <span class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Fixed by program</span>
+            </div>
+
+            <div class="two-col">
+              <div class="field"><div class="lbl">Cooldown</div><div id="cooldown-value" class="hd val">—</div></div>
+              <div class="field"><div class="lbl">Daily limit</div><div id="limit-value" class="hd val">—</div></div>
+            </div>
+
+            <dl class="summary">
+              <div><dt>Token account</dt><dd id="sum-account">—</dd></div>
+              <div id="row-rent" hidden><dt>New account rent</dt><dd id="sum-rent">—</dd></div>
+              <div><dt>Network fee</dt><dd>~0.000005 SOL</dd></div>
+              <div><dt>Network</dt><dd id="sum-network">Solana Devnet</dd></div>
+            </dl>
+
+            <div id="alert" class="alert" role="alert" hidden>
+              <div class="alert-body"><b id="alert-title" class="hd"></b><p id="alert-message"></p></div>
+              <button id="alert-action" class="alert-action" type="button" hidden></button>
+              <button id="alert-close" class="icon-btn alert-close" type="button" aria-label="Dismiss" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+
+            <button id="claim-btn" class="btn btn--pri btn--xl" type="submit">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="claim-btn-label">Connect wallet</span>
+            </button>
+            <p id="claim-note" class="note" aria-live="polite">Signed by your wallet. Executed by the drip_token program.</p>
+          </form>
+
+          <div id="success-card" class="glass success-card" role="status" hidden>
+            <span class="check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+            <div class="success-text"><b class="hd">Claim confirmed</b><br><span class="muted">Signature <span id="success-sig"></span></span></div>
+            <a id="success-link" href="#" target="_blank" rel="noopener noreferrer">Explorer</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="bento">
+        <article id="how" class="glass tile tile--5">
+          <div class="lbl">How it works</div>
+          <ol class="how">
+            <li><span class="num hd">1</span><div><b class="hd">Connect your wallet</b><p>Your wallet is your identity. No signup needed.</p></div></li>
+            <li><span class="num hd">2</span><div><b class="hd">Sign the claim</b><p>The program checks pause, cooldown and daily limit on-chain.</p></div></li>
+            <li><span class="num hd">3</span><div><b class="hd">Receive DRIP</b><p>Tokens arrive in your associated token account.</p></div></li>
+          </ol>
+        </article>
+
+        <article class="glass tile tile--3 center">
+          <div class="lbl left">Daily window</div>
+          <svg class="ring" viewBox="0 0 160 160" role="img" aria-label="Daily limit progress">
+            <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/>
+            <circle id="ring-progress" cx="80" cy="80" r="66" fill="none" stroke="#29b6f6" stroke-width="12" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="415" transform="rotate(-90 80 80)"/>
+            <text id="ring-text" x="80" y="88" text-anchor="middle" fill="#fff" font-size="26" font-weight="700" font-family="Space Grotesk, sans-serif">—</text>
+          </svg>
+          <div id="ring-sub" class="muted">Rolling 24 hours</div>
+        </article>
+
+        <article class="glass tile tile--4">
+          <div class="tile-head"><div class="lbl">Live claims</div><span class="live"><span class="dot dot--ok pulse"></span>Live</span></div>
+          <ul id="feed-list" class="feed"></ul>
+        </article>
+
+        <article id="rules" class="glass tile tile--4">
+          <div class="lbl">Faucet rules</div>
+          <dl class="rules">
+            <div><dt>Claim amount</dt><dd id="rule-amount">—</dd></div>
+            <div><dt>Cooldown</dt><dd id="rule-cooldown">—</dd></div>
+            <div><dt>Daily limit</dt><dd id="rule-limit">—</dd></div>
+            <div><dt>Token mode</dt><dd id="rule-mode">—</dd></div>
+            <div><dt>Program</dt><dd id="rule-program">—</dd></div>
+          </dl>
+        </article>
+
+        <article id="faq" class="glass tile tile--8">
+          <div class="lbl">FAQ</div>
+          <details open><summary class="hd">Why did my claim fail?</summary><p>The faucet may be paused, your cooldown may still be running, or you may have reached the daily limit. Make sure you also hold a little SOL for fees and one-time account rent.</p></details>
+          <details><summary class="hd">Does DRIP have real value?</summary><p>No. DRIP runs on a test network and is meant for testing and learning.</p></details>
+          <details><summary class="hd">Can I claim to another wallet?</summary><p>Tokens always go to the associated token account of the wallet that signs the claim.</p></details>
+          <details><summary class="hd">I connected but nothing loads</summary><p>Make sure your wallet is set to the same network as this app. The public RPC can also be rate limited, so try again in a moment.</p></details>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>DripToken. Test network only.</span>
+      <span class="footer-links"><a href="https://github.com/jriffs/Drip-token" target="_blank" rel="noopener noreferrer">GitHub</a><a id="footer-program" href="#" target="_blank" rel="noopener noreferrer">Program</a><a href="https://faucet.solana.com" target="_blank" rel="noopener noreferrer">Get SOL</a></span>
+    </footer>
+  </div>
+
+  <div id="wallet-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="wm-title">
+      <div class="modal-head">
+        <h2 id="wm-title" class="hd">Connect a wallet</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="muted modal-sub">Choose a Solana wallet to use on <span id="wm-cluster">Devnet</span>.</p>
+      <ul id="wallet-list" class="wallet-list"></ul>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
